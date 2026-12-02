@@ -69,9 +69,30 @@ def latest_run(full, wf_names):
         return (f"api-error:{type(ex).__name__}", None)
 
 
-def proto_verdict(full, gated):
+def latest_run_wf(full, wf_id):
+    """Последний прогон КОНКРЕТНОГО воркфлоу по его id.
+
+    Вчера: замер по глобальному списку (per_page=60) — в шумных телах
+    («Доктор гейтов» тикает поминутно на rtynbirf) witness-прогон выпадал
+    из окна, и страж читал «none» на живом зелёном свидетеле — ложный
+    WITNESS-ABSENT (язва вскрыта 2026-12-02 на sweep #15: 30 ложных).
+    Идентичная ловушка сидела в proto-замере.
+    """
+    try:
+        d = api(f"/repos/{full}/actions/workflows/{wf_id}/runs?per_page=1")
+        runs = d.get("workflow_runs", [])
+        if not runs:
+            return ("none", None)
+        r = runs[0]
+        return (r["conclusion"] or r["status"], r["created_at"])
+    except Exception as ex:
+        return (f"api-error:{type(ex).__name__}", None)
+
+
+def proto_verdict(full, gated, proto_id=None):
     """Вердикт протокола на теле по последнему прогону (v7: транзиент не провал)."""
-    state, created = latest_run(full, PROTO_NAMES)
+    state, created = (latest_run_wf(full, proto_id) if proto_id
+                      else ("none", None))
     if state == "none" or state.startswith("api-error"):
         # прогонов нет: gated-тело — законное состояние; прочие — ждёт пуш (UNKNOWN, не провал)
         return ("GATED-LEGAL" if gated else "PENDING"), state
@@ -115,14 +136,15 @@ def main():
             wfs = api(f"/repos/{full}/actions/workflows?per_page=100").get("workflows", [])
         except Exception:
             wfs = []
-        proto_wf = next((w["path"] for w in wfs if w["path"].rsplit("/", 1)[-1] in PROTO_NAMES), None)
-        wit_wf = next((w["path"] for w in wfs if w["path"].rsplit("/", 1)[-1] == WITNESS_NAME), None)
+        proto_wf = next((w for w in wfs if w["path"].rsplit("/", 1)[-1] in PROTO_NAMES), None)
+        wit_wf = next((w for w in wfs if w["path"].rsplit("/", 1)[-1] == WITNESS_NAME), None)
 
-        last_wit = latest_run(full, (WITNESS_NAME,))[0] if wit_wf else "absent"
+        last_wit = latest_run_wf(full, wit_wf["id"]) if wit_wf else "absent"
 
         gated = name in legal
         wired = bool(proto_wf)
-        verdict, state = ("GATED-LEGAL", "unwired-gated") if (not wired and gated) else proto_verdict(full, gated)
+        verdict, state = ("GATED-LEGAL", "unwired-gated") if (not wired and gated) else \
+            proto_verdict(full, gated, proto_wf["id"] if proto_wf else None)
         wit_v = ("WITNESS-OK" if last_wit == "success"
                  else "WITNESS-STALE" if last_wit not in ("absent", "none")
                  else ("WITNESS-ABSENT-LEGAL" if gated else "WITNESS-ABSENT"))
