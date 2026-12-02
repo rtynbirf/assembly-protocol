@@ -148,6 +148,8 @@ def main():
         wit_v = ("WITNESS-OK" if last_wit == "success"
                  else "WITNESS-STALE" if last_wit not in ("absent", "none")
                  else ("WITNESS-ABSENT-LEGAL" if gated else "WITNESS-ABSENT"))
+        if last_wit not in ("success", "absent", "none"):
+            wit_v = f"{wit_v}[{last_wit}]"  # v8c: причина в вердикте, не в догадках
         if verdict == "PASS":
             n_pass += 1
         elif verdict == "GATED-LEGAL":
