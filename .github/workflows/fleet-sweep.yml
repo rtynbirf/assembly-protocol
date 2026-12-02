@@ -18,14 +18,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: "Запись среза стража в дом (идемпотентно)"
+      - name: "Запись среза стража в дом (идемпотентно, К-13: fetch-first -> rebase -> push)"
         run: |
           if [ -n "$(git status --porcelain fleet)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add fleet
             git commit -m "страж роя: срез обновлён, вердикты тел перезаписаны"
-            git push
+            ok=""
+            for i in 1 2 3; do
+              git fetch origin main
+              if git rebase origin/main && git push; then ok=1; break; fi
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+            done
+            if [ -z "$ok" ]; then echo "ПУШ НЕ ПРОШЁЛ после 3 попыток"; exit 1; fi
           else
             echo "СРЕЗ БЕЗ ИЗМЕНЕНИЙ — коммита нет"
           fi
