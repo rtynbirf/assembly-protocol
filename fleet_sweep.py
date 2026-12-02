@@ -139,7 +139,7 @@ def main():
         proto_wf = next((w for w in wfs if w["path"].rsplit("/", 1)[-1] in PROTO_NAMES), None)
         wit_wf = next((w for w in wfs if w["path"].rsplit("/", 1)[-1] == WITNESS_NAME), None)
 
-        last_wit = latest_run_wf(full, wit_wf["id"]) if wit_wf else "absent"
+        last_wit = latest_run_wf(full, wit_wf["id"])[0] if wit_wf else "absent"
 
         gated = name in legal
         wired = bool(proto_wf)
