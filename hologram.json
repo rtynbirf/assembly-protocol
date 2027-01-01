@@ -2,7 +2,7 @@
  "hologram": 1,
  "root": "05393409d291731dbd910eddfe4e16fec33ece40a1f7596a123db6d32aaa96de",
  "n": 95,
- "storage": 89,
+ "storage": 61,
  "r": 3,
  "self": {
   "name": "assembly-protocol",
@@ -393,6 +393,24 @@
   }
  ],
  "flesh": [
+  {
+   "name": "inv-automat",
+   "desc": "КОНЕЧНЫЙ АВТОМАТ инвентаризации: живой GitHub API → claims-сверка → append-only ledger → Pages-отчёт. клетка генома роя; свидетель — не автор",
+   "lang": "Python",
+   "cluster": ""
+  },
+  {
+   "name": "neutral-browser",
+   "desc": "Neutral Browser — НЕЙТРАЛЬНЫЙ БРАУЗЕР ПОЛЬЗОВАТЕЛЯ",
+   "lang": "Rust",
+   "cluster": "OS"
+  },
+  {
+   "name": "polymath-tools-atlas",
+   "desc": "ПОЛИМАТ · TOOLS-ATLAS — каталог 665 AI-инструментов по контракту ГОЛОГРАММА v1 (6 слоёв, 3 статуса, закон цепочек). 147 local vs 151 cloud. 3 конфигурации железа. 12 софт-компонентов. Пломбы SHA256. П",
+   "lang": "HTML",
+   "cluster": "ATLASES"
+  },
   {
    "name": "rtynbirf",
    "desc": "ЧЕЛОВЕК=АККАУНТ=PID1 · ПОЛИМАТ=МУЛЬТИАГЕНТ · живая кузня: рой агентов, офлайн-вселенная, ни одного стороннего виджета",
