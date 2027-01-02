@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 ### Added
+- PR #9: fail-closed Assembly v7 witness verifier. Payload SHA-256 is recomputed; Ed25519 verification requires an external trusted public key bound to a trusted executor ID. Negative tests cover payload/key/signature tampering, absent trust root, timeout and nonzero exit.
+- CI now runs the adversarial Python suite and publishes NOT_CERTIFIED; it does not claim independent execution or ZAPLAT-6 quorum.
 ### Changed
 ### Fixed
 

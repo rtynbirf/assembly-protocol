@@ -6,22 +6,38 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # был v4 — канон М-28
-
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout
+      - name: Python 3.12
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Install cryptography
+        run: python -m pip install cryptography
+      - name: Assembly v7 adversarial regression tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: "Механизм сборки (SSOT: rtynbirf/assembly-protocol)"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # был v4 — канон М-28
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout
         with:
           repository: rtynbirf/assembly-protocol
           ref: main
           path: protocol
           persist-credentials: false
-
       - name: 12 случаев, две формулы (v6 против v7)
         run: python3 protocol/compendium_run.py
-
       - name: Конечный автомат протокола (порядок расследования enforced)
         run: python3 protocol/protocol_fsm.py
+      - name: Certification boundary
+        run: |
+          {
+            echo '### Assembly Protocol v7'
+            echo '**Status: NOT_CERTIFIED**'
+            echo 'Repository tests do not establish an independent second executor, an external trust authority, or a six-verdict quorum.'
+            echo 'No FULL PASS is emitted.'
+          } >> "$GITHUB_STEP_SUMMARY"
