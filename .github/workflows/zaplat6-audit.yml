@@ -1,0 +1,50 @@
+name: Assembly Protocol v7 — ZAPLAT-6 Evidence Audit
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "assembly_verifier_v7.py"
+      - "tests/**"
+      - ".github/workflows/zaplat6-audit.yml"
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: "0 0 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier-regression:
+    name: Evidence verifier regression suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: "3.12"
+      - name: Install cryptography
+        run: python -m pip install --disable-pip-version-check cryptography
+      - name: Compile verifier and tests
+        run: python -m py_compile assembly_verifier_v7.py tests/test_assembly_verifier_v7.py
+      - name: Run adversarial verifier tests
+        run: python -m unittest discover -s tests -p "test_assembly_verifier_v7.py" -v
+      - name: Publish certification boundary
+        if: always()
+        run: |
+          {
+            echo "## Assembly Protocol v7 — evidence boundary"
+            echo ""
+            echo "- Verifier regression suite: see job result above."
+            echo "- ZAPLAT-6 certification: **NOT ESTABLISHED BY THIS WORKFLOW**."
+            echo "- A self-reported executor verdict is not independent execution evidence."
+            echo "- An Ed25519 signature proves key possession and message integrity, not executor independence."
+            echo "- A quorum requires a fixed six-check registry, unique executor identities, externally provisioned trust anchors, and independent execution records."
+            echo "- No FULL PASS or 8/8 attack-rejection claim is emitted by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
