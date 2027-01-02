@@ -48,12 +48,13 @@ def build_and_sign_assembly_verdict(commit_sha,run_id,tact_ver="v11.84",repo_dir
     pub=key.public_key().public_bytes(serialization.Encoding.Raw,serialization.PublicFormat.Raw).hex()
     return {"claim":CLAIM,"evidence_sha256":digest,"verifier":{"role":"EXECUTOR_2","id":payload["verifier_id"],"public_key_ed25519":pub},"signature_ed25519":sig.hex(),"payload":payload}
 
-def verify_signed_verdict(verdict,trusted_public_key_hex):
-    if not trusted_public_key_hex: raise ValueError("Доверенный публичный ключ не задан")
+def verify_signed_verdict(verdict,trusted_public_key_hex,trusted_verifier_id):
+    if not trusted_public_key_hex or not trusted_verifier_id: raise ValueError("Внешний trust anchor и ID исполнителя обязательны")
     if not isinstance(verdict,dict) or verdict.get("claim")!=CLAIM: raise ValueError("Неизвестный формат")
     payload=verdict.get("payload"); who=verdict.get("verifier") or {}
     if not isinstance(payload,dict) or payload.get("protocol")!=PROTOCOL or payload.get("verifier_role")!="EXECUTOR_2": raise ValueError("Некорректный payload/роль")
     if who.get("role")!="EXECUTOR_2" or who.get("id")!=payload.get("verifier_id"): raise ValueError("Идентичность не совпадает с payload")
+    if payload.get("verifier_id")!=trusted_verifier_id: raise ValueError("ID исполнителя не совпадает с внешним trust anchor")
     try: trusted=bytes.fromhex(trusted_public_key_hex); declared=bytes.fromhex(who.get("public_key_ed25519","")); sig=bytes.fromhex(verdict.get("signature_ed25519",""))
     except (TypeError,ValueError) as exc: raise ValueError("Некорректное hex-поле") from exc
     if len(trusted)!=32 or len(sig)!=64: raise ValueError("Некорректная длина ключа/подписи")
