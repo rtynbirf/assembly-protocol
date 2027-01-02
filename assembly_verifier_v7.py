@@ -49,7 +49,7 @@ def build_and_sign_assembly_verdict(commit_sha,run_id,tact_ver="v11.84",repo_dir
     return {"claim":CLAIM,"evidence_sha256":digest,"verifier":{"role":"EXECUTOR_2","id":payload["verifier_id"],"public_key_ed25519":pub},"signature_ed25519":sig.hex(),"payload":payload}
 
 def verify_signed_verdict(verdict,trusted_public_key_hex,trusted_verifier_id):
-    if not trusted_public_key_hex or not trusted_verifier_id: raise ValueError("Внешний trust anchor и ID исполнителя обязательны")
+    if not trusted_public_key_hex or not trusted_verifier_id: raise ValueError("Доверенный публичный ключ и ID исполнителя обязательны")
     if not isinstance(verdict,dict) or verdict.get("claim")!=CLAIM: raise ValueError("Неизвестный формат")
     payload=verdict.get("payload"); who=verdict.get("verifier") or {}
     if not isinstance(payload,dict) or payload.get("protocol")!=PROTOCOL or payload.get("verifier_role")!="EXECUTOR_2": raise ValueError("Некорректный payload/роль")
